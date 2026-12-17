@@ -1,0 +1,6 @@
+{
+  "name": "Material Cutlist Optimizer",
+  "description": "Kalkulator optimasi pola potong material lembaran 2D Guillotine Bin-Packing berbasis browser dengan presisi milimeter, kerf, dan edge trim.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

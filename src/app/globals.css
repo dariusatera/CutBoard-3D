@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11px;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-workspace-grid,
+  .print-sheets-grid {
+    display: block !important;
+  }
+
+  .print-sheet-page {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding-top: 4px;
+  }
+
+  .print-sheet-page:not(:last-child) {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-svg-frame {
+    padding: 8px !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-svg-frame svg {
+    max-height: 142mm !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
