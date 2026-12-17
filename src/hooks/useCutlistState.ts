@@ -55,6 +55,7 @@ export interface UseCutlistStateReturn {
   removePart: (partId: string) => void;
   duplicatePart: (partId: string) => void;
   clearAllParts: () => void;
+  setParts: (parts: CutPart[]) => void;
   loadPreset: (presetId: string) => void;
   resetProject: () => void;
 }
@@ -227,6 +228,16 @@ export function useCutlistState(): UseCutlistStateReturn {
     commitState((prev) => ({ ...prev, parts: [] }));
   }, [commitState]);
 
+  const setParts = useCallback(
+    (parts: CutPart[]) => {
+      commitState((prev) => ({
+        ...prev,
+        parts: parts.map((p) => ({ ...p })),
+      }));
+    },
+    [commitState]
+  );
+
   const loadPreset = useCallback((presetId: string) => {
     const nextState = clonePresetState(presetId);
     saveProjectState(nextState);
@@ -284,6 +295,7 @@ export function useCutlistState(): UseCutlistStateReturn {
     removePart,
     duplicatePart,
     clearAllParts,
+    setParts,
     loadPreset,
     resetProject,
   };

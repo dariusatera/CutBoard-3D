@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import { Printer } from 'lucide-react';
 import { useCutlistState } from '@/src/hooks/useCutlistState';
 import {
@@ -8,7 +9,7 @@ import {
   formatDimension,
   formatPercent,
 } from '@/src/lib/formatters';
-import type { PlacedPart } from '@/src/types/cutlist';
+import type { CutPart, PlacedPart } from '@/src/types/cutlist';
 import { PresetToolbar } from '@/src/components/inputs/PresetToolbar';
 import { StockSheetForm } from '@/src/components/inputs/StockSheetForm';
 import { CutPartList } from '@/src/components/inputs/CutPartList';
@@ -20,6 +21,25 @@ import { SheetCanvasSvg } from '@/src/components/visualizer/SheetCanvasSvg';
 import { PartTooltip } from '@/src/components/visualizer/PartTooltip';
 import { Button } from '@/src/components/ui/Button';
 import { Card } from '@/src/components/ui/Card';
+import {
+  WorkspaceTabs,
+  type WorkspaceTab,
+} from '@/src/components/workspace/WorkspaceTabs';
+
+const CabinetWorkspace = dynamic(
+  () =>
+    import('@/src/components/cabinet3d/CabinetWorkspace').then(
+      (mod) => mod.CabinetWorkspace
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="p-10 text-center text-sm text-slate-500">
+        Memuat desain kabinet 3D…
+      </div>
+    ),
+  }
+);
 
 export function CutlistWorkspace() {
   const {
@@ -38,9 +58,30 @@ export function CutlistWorkspace() {
     removePart,
     duplicatePart,
     clearAllParts,
+    setParts,
     loadPreset,
     resetProject,
   } = useCutlistState();
+
+  const [activeTab, setActiveTab] = React.useState<WorkspaceTab>('cutlist');
+  const [toast, setToast] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const handleSendCabinetParts = React.useCallback(
+    (parts: CutPart[]) => {
+      setParts(parts);
+      setActiveTab('cutlist');
+      setToast(
+        `${parts.length} komponen kabinet dikirim ke kalkulator potong.`
+      );
+    },
+    [setParts]
+  );
 
   const [activeSheetIndex, setActiveSheetIndex] = React.useState(0);
   const [viewAllSheets, setViewAllSheets] = React.useState(false);
@@ -173,7 +214,44 @@ export function CutlistWorkspace() {
         </div>
       </header>
 
-      {/* Main 2-column Workspace */}
+      {/* Navigasi tab utama (tidak ikut tercetak) */}
+      <div className="sticky top-14 z-10 bg-white border-b border-slate-200 no-print">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
+          <WorkspaceTabs activeTab={activeTab} onChange={setActiveTab} />
+        </div>
+      </div>
+
+      {toast ? (
+        <div
+          role="status"
+          className="no-print fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800 shadow-lg"
+        >
+          <div className="flex items-center gap-3">
+            <span>{toast}</span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      {activeTab === 'cabinet3d' ? (
+        <main
+          id="top"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-5 no-print"
+        >
+          <CabinetWorkspace
+            displayUnit={state.displayUnit}
+            hasExistingParts={state.parts.length > 0}
+            onSendParts={handleSendCabinetParts}
+          />
+        </main>
+      ) : (
+      /* Main 2-column Workspace */
       <main
         id="top"
         className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-5 print:px-0 print:py-0"
@@ -460,6 +538,7 @@ export function CutlistWorkspace() {
           </div>
         </div>
       </main>
+      )}
     </div>
   );
 }
