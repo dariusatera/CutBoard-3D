@@ -459,7 +459,7 @@ export function cabinetToCutParts(config: CabinetConfig): CutPart[] {
 | Plinth Sisi Kiri | 500 − 36 = **464** | **100** | 1 |
 | Plinth Sisi Kanan | **464** | **100** | 1 |
 
-Total unit = **14 unit** dari 12 item komponen.
+Total unit = **13 unit** dari 12 item komponen (2 sisi + 1 atap + 1 bawah + 1 belakang + 2 rak + 2 pintu + 4 plinth).
 
 **Input overlay:** `topBottomType = 'overlay'` dengan nilai lain sama.
 
@@ -654,7 +654,7 @@ Alur saat tombol diklik:
 5. Aksi pengiriman di `useCutlistState`: tambahkan **`setParts(parts: CutPart[])`** yang menyimpan `parts` ke state proyek (lewat `commitState`, sehingga ikut tersimpan di `localStorage`). `projectName` **tidak** diubah otomatis; nilainya tetap seperti yang ada.
 6. Setelah state terbarui, `CutlistWorkspace` mengganti `activeTab` ke `'cutlist'` (`Optimasi Potong 2D`).
 7. Tab 2D otomatis menghitung ulang `runCutlistOptimization` lewat `useMemo` yang sudah ada (tanpa perubahan pada hook optimizer). Semua komponen yang tidak muat (mis. karena stok kecil) ditangani validator/optimizer seperti biasa.
-8. Tampilkan toast/notifikasi singkat non-blocking di tab 2D: `"14 komponen kabinet dikirim ke kalkulator potong"`.
+8. Tampilkan toast/notifikasi singkat non-blocking di tab 2D: `"13 komponen kabinet dikirim ke kalkulator potong"`.
 9. **Jangan** menyimpan state tab 3D `doorsOpen`/`exploded` ke `CutlistProjectState` (cukup di state komponen). Config kabinet boleh disimpan di key `localStorage` terpisah (mis. `cutlist_cabinet_config_v1`) lewat `useCabinetState` dengan guard yang sama seperti `storage.ts`; jika belum disetujui, simpan di memori saja.
 
 **Kontrak integrasi** (perubahan minimal pada file existing):
