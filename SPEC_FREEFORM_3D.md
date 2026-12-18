@@ -173,11 +173,25 @@ export interface AssemblyCutGroup {
   partIds: string[];
 }
 
+/**
+ * Dimensi total bounding box rakitan (mm).
+ * Konvensi furnitur: Panjang = sumbu X, Lebar = sumbu Z, Tinggi = sumbu Y.
+ */
+export interface AssemblyBoundingBox {
+  length: number; // sumbu X
+  width: number;  // sumbu Z
+  height: number; // sumbu Y
+  min: Vec3;
+  max: Vec3;
+}
+
 /** Hasil konversi rakitan ke daftar potong. */
 export interface AssemblyCutResult {
   parts: CutPart[];
   groups: AssemblyCutGroup[];
   warnings: string[];
+  /** Dimensi total Panjang × Lebar × Tinggi dari papan valid (nol jika kosong). */
+  boundingBox: AssemblyBoundingBox;
 }
 ```
 
@@ -281,8 +295,10 @@ export function createPresetAssembly(
 Generator memakai ulang logika yang sudah ada:
 
 ```ts
-const boxes = cabinetToBoxes(DEFAULT_CABINET_CONFIG); // 13 box, mm
+const boxes = cabinetToBoxes({ ...DEFAULT_CABINET_CONFIG, plinthMode: 'flush' }); // 13 box, mm
 ```
+
+> **Catatan:** preset memakai `plinthMode: 'flush'` agar panjang visual plinth sisi sama dengan panjang potongnya (`D - 2T = 464 mm`). Nilai `plinthMode` tidak memengaruhi hasil potong.
 
 Lalu setiap `CabinetBox` dipetakan ke `AssemblyPart3D` dengan tabel konversi berikut (agar `width`/`height` selalu bidang papan dan `thickness` selalu tebal bahan):
 
@@ -293,7 +309,7 @@ Lalu setiap `CabinetBox` dipetakan ke `AssemblyPart3D` dengan tabel konversi ber
 | `back` | `size.x` | `size.y` | `size.z` (Tb) | `[0, 0, 0]` |
 | `door-left`, `door-right` | `size.x` | `size.y` | `size.z` (T) | `[0, 0, 0]` |
 | `plinth-front`, `plinth-back` | `size.x` | `size.y` | `size.z` (T) | `[0, 0, 0]` |
-| `plinth-side-left`, `plinth-side-right` | `size.z` | `size.y` | `size.x` (T) | `[0, 90, 0]` |
+| `plinth-side-left`, `plinth-side-right` | `size.z` (= `D - 2T` = 464 karena plinth flush) | `size.y` | `size.x` (T) | `[0, 90, 0]` |
 
 - `position = box.position` (sudah berupa titik pusat).
 - `label` = `CABINET_PART_META[partKey].label`; untuk rak ke-`i`: `Rak Dalam ${i}`; pintu kiri/kanan sesuai label meta.
@@ -396,7 +412,8 @@ export function assemblyToCutParts(
    }
    ```
 10. **Tidak ada pembulatan** pada `width`, `height`, `quantity`.
-11. Jika `parts` kosong → `{ parts: [], groups: [], warnings: [] }` (tanpa error).
+11. Jika `parts` kosong → `{ parts: [], groups: [], warnings: [], boundingBox: nol }` (tanpa error).
+12. **Bounding box total:** hitung AABB gabungan seluruh papan valid yang diterima memakai `getAssemblyBoundingBox`. Hasilnya `boundingBox = { length: maxX - minX, width: maxZ - minZ, height: maxY - minY, min, max }`. Nilai ini adalah dimensi total **Panjang × Lebar × Tinggi** rakitan. Jika tidak ada papan valid, semua nilai nol.
 
 ### 6.2 Contoh Terverifikasi
 
@@ -434,7 +451,7 @@ export function assemblyToCutParts(
 | Nilai desimal (mis. 600.5) | Diteruskan tanpa pembulatan; ID memakai `600p5` |
 | Determinisme | Dua pemanggilan dengan input sama menghasilkan hasil identik |
 | Urutan kelompok | Sesuai width desc → height desc → thickness desc → label asc |
-| Preset `cabinet` | 13 papan → 12 grup, 13 unit, dimensi sama dengan `cabinetToCutParts(DEFAULT_CABINET_CONFIG)` |
+| Preset `cabinet` | 13 papan → 7 grup, 13 unit (500×1900×18 qty 2, 764×500×18 qty 2, 764×1864×6 qty 1, 762×492×18 qty 2, 397×1896×18 qty 2, 800×100×18 qty 2, 464×100×18 qty 2) |
 | Preset `desk` | 6 papan → 4 grup, 6 unit |
 | Preset `chair` | 8 papan → 4 grup, 8 unit (400×400×18, 40×432×40 qty 4, 400×300×18, 320×60×18 qty 2) |
 | Preset `open-shelf` | 8 papan → 3 grup, 8 unit (300×1200×18 qty 2, 764×292×18 qty 5, 764×1164×6 qty 1) |
