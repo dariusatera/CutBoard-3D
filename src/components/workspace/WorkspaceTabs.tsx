@@ -15,7 +15,7 @@ const TABS: ReadonlyArray<{
   label: string;
   icon: typeof Box;
 }> = [
-  { id: 'cabinet3d', label: '1. Desain Kabinet 3D', icon: Box },
+  { id: 'cabinet3d', label: '1. Desain 3D (Bebas)', icon: Box },
   { id: 'cutlist', label: '2. Kalkulator Potong Triplek', icon: Calculator },
 ];
 

@@ -146,7 +146,10 @@ export interface OptimizationOptions {
   /** Strategi pemilihan area kosong terbaik. */
   heuristic: 'BEST_SHORT_SIDE_FIT' | 'BEST_AREA_FIT';
   /** Aturan pembelahan sisa ruang setelah satu potongan ditempatkan. */
-  splitRule: 'SHORTER_LEFTOVER_AXIS' | 'LONGER_LEFTOVER_AXIS';
+  splitRule:
+    | 'MAXIMIZE_SINGLE_REMNANT'
+    | 'SHORTER_LEFTOVER_AXIS'
+    | 'LONGER_LEFTOVER_AXIS';
   /** Batas dimensi minimal (mm) agar WasteRect ditandai sebagai `isUsableRemnant`. */
   minRemnantSizeMm: number;
 }

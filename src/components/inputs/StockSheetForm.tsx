@@ -233,6 +233,9 @@ export function StockSheetForm({
                 }
                 className="h-9 w-full rounded-md border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
               >
+                <option value="MAXIMIZE_SINGLE_REMNANT">
+                  Maximize Single Remnant (Sisa Terbesar Utuh)
+                </option>
                 <option value="SHORTER_LEFTOVER_AXIS">
                   Shorter Leftover Axis (Sisa Besar Utuh)
                 </option>

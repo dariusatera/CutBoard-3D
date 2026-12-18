@@ -15,7 +15,7 @@ export { verifySheetInvariants } from './geometry';
 
 export const DEFAULT_OPTIMIZATION_OPTIONS: OptimizationOptions = {
   heuristic: 'BEST_SHORT_SIDE_FIT',
-  splitRule: 'SHORTER_LEFTOVER_AXIS',
+  splitRule: 'MAXIMIZE_SINGLE_REMNANT',
   minRemnantSizeMm: 100,
 };
 

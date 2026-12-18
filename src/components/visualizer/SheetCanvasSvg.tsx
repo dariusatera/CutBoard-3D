@@ -46,7 +46,7 @@ export function SheetCanvasSvg({
   const unitScale = maxDim / 1000;
 
   // Outer CAD dimension margin around (0, 0) .. (stock.width, stock.height)
-  const padTop = Math.round(maxDim * 0.048);
+  const padTop = Math.round(maxDim * 0.065);
   const padLeft = Math.round(maxDim * 0.052);
   const padRight = Math.round(maxDim * 0.018);
   const padBottom = Math.round(maxDim * 0.022);
@@ -129,14 +129,14 @@ export function SheetCanvasSvg({
           <rect
             width={12 * unitScale}
             height={12 * unitScale}
-            fill="#F0FDFA"
+            fill="#FEF3C7"
           />
           <line
             x1={0}
             y1={0}
             x2={0}
             y2={12 * unitScale}
-            stroke="#99F6E4"
+            stroke="#F59E0B"
             strokeWidth={1.2}
             vectorEffect="non-scaling-stroke"
           />
@@ -257,7 +257,7 @@ export function SheetCanvasSvg({
                     ? `url(#${remnantPatternId})`
                     : `url(#${wastePatternId})`
                 }
-                stroke={waste.isUsableRemnant ? '#5EEAD4' : '#CBD5E1'}
+                stroke={waste.isUsableRemnant ? '#F59E0B' : '#CBD5E1'}
                 strokeWidth={0.8}
                 vectorEffect="non-scaling-stroke"
               />
@@ -269,9 +269,9 @@ export function SheetCanvasSvg({
                     textAnchor="middle"
                     dominantBaseline="central"
                     fontSize={12 * unitScale}
-                    fill="#0F766E"
+                    fill="#B45309"
                     fontFamily="var(--font-mono), monospace"
-                    opacity={0.85}
+                    opacity={0.9}
                   >
                     Sisa {wText}
                   </text>
@@ -546,41 +546,41 @@ export function SheetCanvasSvg({
         {/* Top width dimension line */}
         <line
           x1={0}
-          y1={-padTop * 0.45}
+          y1={-padTop * 0.5}
           x2={stock.width}
-          y2={-padTop * 0.45}
+          y2={-padTop * 0.5}
           stroke="#64748B"
           strokeWidth={1}
           vectorEffect="non-scaling-stroke"
         />
         <line
           x1={0}
-          y1={-padTop * 0.65}
+          y1={-padTop * 0.7}
           x2={0}
-          y2={-padTop * 0.2}
+          y2={-padTop * 0.25}
           stroke="#64748B"
           strokeWidth={1}
           vectorEffect="non-scaling-stroke"
         />
         <line
           x1={stock.width}
-          y1={-padTop * 0.65}
+          y1={-padTop * 0.7}
           x2={stock.width}
-          y2={-padTop * 0.2}
+          y2={-padTop * 0.25}
           stroke="#64748B"
           strokeWidth={1}
           vectorEffect="non-scaling-stroke"
         />
         <rect
           x={stock.width / 2 - 58 * unitScale}
-          y={-padTop * 0.85}
+          y={-padTop * 0.5 - 12 * unitScale}
           width={116 * unitScale}
-          height={22 * unitScale}
+          height={24 * unitScale}
           fill="#FFFFFF"
         />
         <text
           x={stock.width / 2}
-          y={-padTop * 0.45}
+          y={-padTop * 0.5}
           textAnchor="middle"
           dominantBaseline="central"
           fontSize={13 * unitScale}

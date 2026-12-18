@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { clonePresetState, PROJECT_PRESETS } from '@/src/data/presets';
 import { DEFAULT_PART_PALETTE } from '@/src/lib/optimizer/guillotine';
 import {
@@ -37,6 +37,16 @@ function createUniquePartId(): string {
 
 function getServerSnapshot(): string | null {
   return null;
+}
+
+function migrateLegacySplitRule(
+  state: CutlistProjectState
+): CutlistProjectState {
+  if (state.options.splitRule === 'MAXIMIZE_SINGLE_REMNANT') return state;
+  return {
+    ...state,
+    options: { ...state.options, splitRule: 'MAXIMIZE_SINGLE_REMNANT' },
+  };
 }
 
 export interface UseCutlistStateReturn {
@@ -79,13 +89,37 @@ export function useCutlistState(): UseCutlistStateReturn {
     try {
       const parsed: unknown = JSON.parse(rawSnapshot);
       if (isValidProjectState(parsed)) {
-        return { ...parsed, version: CURRENT_STATE_VERSION };
+        return migrateLegacySplitRule({
+          ...parsed,
+          version: CURRENT_STATE_VERSION,
+        });
       }
     } catch {
       // Fallback to default state
     }
     return DEFAULT_STATE;
   }, [rawSnapshot]);
+
+  // Persist migrated legacy splitRule back to localStorage once hydrated
+  useEffect(() => {
+    if (!isHydrated || !rawSnapshot) return;
+    try {
+      const parsed: unknown = JSON.parse(rawSnapshot);
+      if (
+        isValidProjectState(parsed) &&
+        parsed.options.splitRule !== 'MAXIMIZE_SINGLE_REMNANT'
+      ) {
+        saveProjectState(
+          migrateLegacySplitRule({
+            ...parsed,
+            version: CURRENT_STATE_VERSION,
+          })
+        );
+      }
+    } catch {
+      // Ignore invalid storage data
+    }
+  }, [isHydrated, rawSnapshot]);
 
   const activePresetId = useMemo(() => {
     const matched = PROJECT_PRESETS.find(
@@ -111,7 +145,9 @@ export function useCutlistState(): UseCutlistStateReturn {
 
   const commitState = useCallback(
     (updater: (prev: CutlistProjectState) => CutlistProjectState) => {
-      const current = loadProjectState() ?? DEFAULT_STATE;
+      const current = migrateLegacySplitRule(
+        loadProjectState() ?? DEFAULT_STATE
+      );
       const next = updater(current);
       saveProjectState(next);
     },

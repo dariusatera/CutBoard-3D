@@ -16,6 +16,8 @@ export interface PlacementCandidate {
   areaFit: number;
   freeRectX: number;
   freeRectY: number;
+  /** Luas sub-persegi sisa terbesar setelah splitFreeRect (untuk MAXIMIZE_SINGLE_REMNANT). */
+  mainRemnantArea: number;
 }
 
 export function createInitialFreeRect(
@@ -34,9 +36,33 @@ export function createInitialFreeRect(
 function isCandidateBetter(
   candidate: PlacementCandidate,
   best: PlacementCandidate | null,
-  heuristic: OptimizationOptions['heuristic']
+  heuristic: OptimizationOptions['heuristic'],
+  splitRule: OptimizationOptions['splitRule']
 ): boolean {
   if (!best) return true;
+
+  if (splitRule === 'MAXIMIZE_SINGLE_REMNANT') {
+    // Left-most column first, then top-most, then the largest main remnant.
+    if (Math.abs(candidate.freeRectX - best.freeRectX) > EPS) {
+      return candidate.freeRectX < best.freeRectX;
+    }
+    if (Math.abs(candidate.freeRectY - best.freeRectY) > EPS) {
+      return candidate.freeRectY < best.freeRectY;
+    }
+    if (Math.abs(candidate.mainRemnantArea - best.mainRemnantArea) > EPS) {
+      return candidate.mainRemnantArea > best.mainRemnantArea;
+    }
+    if (candidate.rotated !== best.rotated) {
+      return !candidate.rotated;
+    }
+    if (Math.abs(candidate.shortSideFit - best.shortSideFit) > EPS) {
+      return candidate.shortSideFit < best.shortSideFit;
+    }
+    if (Math.abs(candidate.longSideFit - best.longSideFit) > EPS) {
+      return candidate.longSideFit < best.longSideFit;
+    }
+    return candidate.areaFit < best.areaFit;
+  }
 
   if (heuristic === 'BEST_SHORT_SIDE_FIT') {
     if (Math.abs(candidate.shortSideFit - best.shortSideFit) > EPS) {
@@ -74,10 +100,33 @@ export function findBestPlacementInFreeRects(
   originalWidth: number,
   originalHeight: number,
   allowRotation: boolean,
-  heuristic: OptimizationOptions['heuristic']
+  heuristic: OptimizationOptions['heuristic'],
+  splitRule: OptimizationOptions['splitRule'],
+  kerf: number
 ): PlacementCandidate | null {
   let best: PlacementCandidate | null = null;
   const isSquare = Math.abs(originalWidth - originalHeight) <= EPS;
+
+  const getMainRemnantArea = (
+    rect: Rect2D,
+    placedWidth: number,
+    placedHeight: number
+  ): number => {
+    if (splitRule !== 'MAXIMIZE_SINGLE_REMNANT') return 0;
+    const splits = splitFreeRect(
+      rect,
+      placedWidth,
+      placedHeight,
+      kerf,
+      splitRule
+    );
+    let maxArea = 0;
+    for (const s of splits) {
+      const area = s.width * s.height;
+      if (area > maxArea) maxArea = area;
+    }
+    return maxArea;
+  };
 
   for (let i = 0; i < freeRects.length; i++) {
     const rect = freeRects[i];
@@ -98,8 +147,13 @@ export function findBestPlacementInFreeRects(
         areaFit: Math.max(0, fw * fh - originalWidth * originalHeight),
         freeRectX: rect.x,
         freeRectY: rect.y,
+        mainRemnantArea: getMainRemnantArea(
+          rect,
+          originalWidth,
+          originalHeight
+        ),
       };
-      if (isCandidateBetter(candidate, best, heuristic)) {
+      if (isCandidateBetter(candidate, best, heuristic, splitRule)) {
         best = candidate;
       }
     }
@@ -121,8 +175,9 @@ export function findBestPlacementInFreeRects(
           areaFit: Math.max(0, fw * fh - rw * rh),
           freeRectX: rect.x,
           freeRectY: rect.y,
+          mainRemnantArea: getMainRemnantArea(rect, rw, rh),
         };
-        if (isCandidateBetter(candidate, best, heuristic)) {
+        if (isCandidateBetter(candidate, best, heuristic, splitRule)) {
           best = candidate;
         }
       }
@@ -163,9 +218,30 @@ export function splitFreeRect(
     // Both sides usable; evaluate splitRule
     if (splitRule === 'SHORTER_LEFTOVER_AXIS') {
       useHorizontalSplit = rawRight <= rawBottom + EPS;
-    } else {
-      // LONGER_LEFTOVER_AXIS
+    } else if (splitRule === 'LONGER_LEFTOVER_AXIS') {
       useHorizontalSplit = rawRight >= rawBottom - EPS;
+    } else {
+      // MAXIMIZE_SINGLE_REMNANT: pick the split whose largest
+      // resulting sub-rectangle has the greatest area.
+      const bottomHeight = fh - placedHeight - kerf;
+      const rightWidth = fw - placedWidth - kerf;
+
+      const horizontalBottomArea =
+        fw > EPS && bottomHeight > EPS ? fw * bottomHeight : 0;
+      const horizontalRightArea =
+        rightWidth > EPS && placedHeight > EPS
+          ? rightWidth * placedHeight
+          : 0;
+      const verticalRightArea =
+        rightWidth > EPS && fh > EPS ? rightWidth * fh : 0;
+      const verticalBottomArea =
+        placedWidth > EPS && bottomHeight > EPS
+          ? placedWidth * bottomHeight
+          : 0;
+
+      useHorizontalSplit =
+        Math.max(horizontalBottomArea, horizontalRightArea) >=
+        Math.max(verticalRightArea, verticalBottomArea) - EPS;
     }
   }
 

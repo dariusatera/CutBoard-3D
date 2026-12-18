@@ -25,18 +25,18 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Material Cutlist Optimizer',
+  title: 'CutBoard 3D',
   description:
     'Kalkulator optimasi pola potong material lembaran 2D Guillotine Bin-Packing berbasis browser dengan presisi milimeter, kerf, dan edge trim.',
   openGraph: {
-    title: 'Material Cutlist Optimizer',
+    title: 'CutBoard 3D',
     description:
       'Kalkulator optimasi pola potong material lembaran 2D Guillotine Bin-Packing berbasis browser dengan presisi milimeter, kerf, dan edge trim.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Material Cutlist Optimizer',
+    title: 'CutBoard 3D',
     description:
       'Kalkulator optimasi pola potong material lembaran 2D Guillotine Bin-Packing berbasis browser dengan presisi milimeter, kerf, dan edge trim.',
   },

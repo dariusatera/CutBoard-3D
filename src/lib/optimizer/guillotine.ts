@@ -124,7 +124,9 @@ export function packPartsGuillotine(
         part.originalWidth,
         part.originalHeight,
         part.allowRotation,
-        options.heuristic
+        options.heuristic,
+        options.splitRule,
+        stock.kerf
       );
 
       if (candidate) {
@@ -171,7 +173,9 @@ export function packPartsGuillotine(
         part.originalWidth,
         part.originalHeight,
         part.allowRotation,
-        options.heuristic
+        options.heuristic,
+        options.splitRule,
+        stock.kerf
       );
 
       if (candidate) {

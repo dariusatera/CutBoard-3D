@@ -26,16 +26,16 @@ import {
   type WorkspaceTab,
 } from '@/src/components/workspace/WorkspaceTabs';
 
-const CabinetWorkspace = dynamic(
+const AssemblyWorkspace = dynamic(
   () =>
-    import('@/src/components/cabinet3d/CabinetWorkspace').then(
-      (mod) => mod.CabinetWorkspace
+    import('@/src/components/assembly3d/AssemblyWorkspace').then(
+      (mod) => mod.AssemblyWorkspace
     ),
   {
     ssr: false,
     loading: () => (
       <div className="p-10 text-center text-sm text-slate-500">
-        Memuat desain kabinet 3D…
+        Memuat desain 3D…
       </div>
     ),
   }
@@ -72,12 +72,13 @@ export function CutlistWorkspace() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const handleSendCabinetParts = React.useCallback(
+  const handleSendAssemblyParts = React.useCallback(
     (parts: CutPart[]) => {
+      const totalUnits = parts.reduce((sum, part) => sum + part.quantity, 0);
       setParts(parts);
       setActiveTab('cutlist');
       setToast(
-        `${parts.length} komponen kabinet dikirim ke kalkulator potong.`
+        `${parts.length} jenis komponen (${totalUnits} unit) dikirim ke kalkulator potong`
       );
     },
     [setParts]
@@ -174,7 +175,7 @@ export function CutlistWorkspace() {
             href="#top"
             className="text-base sm:text-lg font-display font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
           >
-            Material Cutlist Optimizer
+            CutBoard 3D
           </a>
 
           <nav
@@ -244,10 +245,10 @@ export function CutlistWorkspace() {
           id="top"
           className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-5 no-print"
         >
-          <CabinetWorkspace
+          <AssemblyWorkspace
             displayUnit={state.displayUnit}
             hasExistingParts={state.parts.length > 0}
-            onSendParts={handleSendCabinetParts}
+            onSendParts={handleSendAssemblyParts}
           />
         </main>
       ) : (
@@ -479,7 +480,7 @@ export function CutlistWorkspace() {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span
-                        className="h-3 w-3 rounded-[2px] border border-teal-400 bg-teal-50"
+                        className="h-3 w-3 rounded-[2px] border border-amber-500 bg-amber-50"
                         aria-hidden="true"
                       />
                       <span>
